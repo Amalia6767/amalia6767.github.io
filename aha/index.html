@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta name="author" content="斗转Xingyi">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light"><title>Aha Space · 展纲到空间</title>
+  <link rel="icon" href="data:,"><link rel="stylesheet" href="/aha/style.css">
+  <script src="/curator/public-shim.js?v=1795834752621"></script><script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
+  <script type="module" src="/aha/app.js?v=1795834752621"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Aha Space 首页"><span class="brand-mark">a<span>✳</span></span><strong>Aha <em>Space</em></strong></a>
+    <nav class="steps" aria-label="工作流"><span id="step-brief" class="active">01 确认展纲</span><i></i><span id="step-space">02 空间共创</span><i></i><span id="step-save">03 保存与继续</span></nav>
+    <div class="header-actions"><span class="local-dot">本机工作区</span><button id="open-projects" class="button secondary">打开项目</button><button id="new-project" class="button secondary" hidden>新建</button></div>
+  </header>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <main>
+    <section id="setup" class="setup">
+      <div class="intro">
+        <div class="eyebrow">FROM CONTENT TO SPACE</div>
+        <h1>让策展意图<br>有一个<span>可修改</span><br>的空间。</h1>
+        <p class="intro-copy">从一份确认的展纲出发，把展区放进有明确尺寸的场地。局部调整，保留其他区域；下次打开，从这里继续。</p>
+        <div class="intro-diagram" aria-label="内容、场地与空间版本的关系"><div class="paper"><b>01</b><span>确认内容</span><i></i><i></i><i></i></div><span class="diagram-plus">＋</span><div class="plan-tile"><b>12 × 18 m</b><div><i></i><i></i><i></i></div><span>明确场地</span></div><span class="diagram-arrow">↗</span></div>
+        <div class="scope-note"><b>先验证工作流，不等于完成空间设计</b><p>当前使用规则生成：2–5 个展区，每区一面隔墙与两个展示占位。内容与策展意图会保留，但未由 AI 自动理解、设计或验证体验效果。</p></div>
+      </div>
+      <form id="brief-form" class="brief-card">
+        <div class="section-heading"><div><div class="eyebrow">START A PROJECT</div><h2>内容与场地</h2></div><button id="load-sample" type="button" class="text-button">载入示例 ↗</button></div>
+        <label>展览名称<input name="title" maxlength="100" required placeholder="例如：从压抑到释放"></label>
+        <div class="room-inputs"><label>宽度 / m<input name="width" type="number" min="8" max="40" step="0.1" required></label><label>进深 / m<input name="depth" type="number" min="8" max="60" step="0.1" required></label><label>净高 / m<input name="height" type="number" min="2.4" max="8" step="0.1" required></label></div>
+        <p class="hint">矩形简单场地。宽 8–40 m，进深至少为展区数量 × 4 m，净高 2.4–8 m。</p>
+        <div class="section-heading small"><h3>展区顺序</h3><button id="add-zone" type="button" class="text-button">＋ 添加展区</button></div>
+        <div id="brief-zones"></div>
+        <label class="check"><input id="brief-confirm" type="checkbox" required><span>已核对展纲、展区顺序与场地尺寸，作为本次生成依据。</span></label>
+        <p id="setup-error" class="inline-error" role="alert"></p>
+        <button type="submit" class="button primary full" id="generate">生成可编辑空间 <span>↗</span></button>
+        <p class="hint footer-hint">生成后保存到本机，不会发布到网站或发送给其他人。</p>
+      </form>
+    </section>
+    <section id="workspace" hidden>
+      <div class="project-bar"><div><span class="eyebrow">SPATIAL WORKSPACE</span><h2 id="project-title"></h2></div><div class="project-actions"><span id="save-state" class="save-state"></span><button id="history-button" class="button secondary">版本历史</button><button id="export-button" class="button secondary">导出 JSON</button></div></div>
+      <div class="editor-grid">
+        <aside class="outline-panel">
+          <div class="panel-heading"><h3>展区与内容</h3><span id="room-dimensions"></span></div>
+          <div id="zone-list" class="zone-list"></div>
+          <div class="zone-context"><span class="eyebrow">CURATORIAL INTENTION</span><p id="zone-intention"></p><details><summary>查看已确认内容</summary><p id="zone-content"></p></details></div>
+          <div class="panel-heading objects-heading"><h3>当前展区物件</h3><small>点击物件编辑</small></div><div id="object-list" class="object-list"></div>
+          <div class="subtle-note">仅高亮当前展区。修改范围由服务端校验，其他展区保持稳定。</div>
+        </aside>
+        <div class="stage-wrap">
+          <div class="stage-top"><span class="stage-label" id="stage-label">概念空间 · 规则布局</span><div class="view-switch"><button id="view-3d" class="selected">3D 视图</button><button id="view-top">俯视图</button></div></div>
+          <div id="viewport" aria-label="可编辑三维展览空间"></div>
+          <div id="viewer-warning" class="viewer-warning" hidden></div>
+          <div class="stage-bottom"><span id="stage-help">拖动旋转 · 滚轮缩放 · 点击物件选择</span><button id="reset-view" class="text-button">重置视角 ↺</button></div>
+          <div class="scope-strip">概念占位，不是施工模型。仅检查物件边界与重叠；动线、消防、荷载和体验效果需专业审查。</div>
+        </div>
+        <aside class="edit-panel">
+          <div class="panel-heading"><h3>局部编辑</h3><span id="selected-id" class="object-id"></span></div>
+          <h4 id="selected-name"></h4><p class="hint">位置为物件中心。x 向右、z 向后，单位 m。</p>
+          <form id="object-form"><div class="parameter-grid">
+            <label>x 位置<input name="x" type="number" step="0.001" required></label><label>z 位置<input name="z" type="number" step="0.001" required></label>
+            <label>宽度<input name="width" type="number" min="0.05" step="0.001" required></label><label>厚度 / 进深<input name="depth" type="number" min="0.05" step="0.001" required></label>
+            <label>高度<input name="height" type="number" min="0.05" step="0.001" required></label><label>旋转<select name="yaw"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>
+          </div><label class="color-label">物件颜色<input name="color" type="color"></label><button class="button secondary full" type="submit">预览参数修改</button></form>
+          <div class="command-box"><h3>用一句话修改</h3><select id="command-mode" aria-label="指令解析方式"><option value="local">本机规则指令 · 非 AI</option><option value="ai" id="ai-option">OpenAI 解析</option></select><p id="ai-status" class="hint"></p>
+            <label class="sr-only" for="command">修改指令</label><textarea id="command" maxlength="500" rows="3" placeholder="隔墙往后移动1米，其他展区不变"></textarea>
+            <label id="ai-consent-label" class="check" hidden><input type="checkbox" id="ai-consent"><span>同意将选中展区、物件数据及指令发送到 OpenAI。会产生 API 费用。</span></label>
+            <button id="command-preview" class="button secondary full">预览指令修改</button><p class="hint">本机规则只支持物件向前／后／左／右平移。更复杂的修改使用参数，或配置 AI 后解析。</p>
+          </div>
+          <p id="edit-error" class="inline-error" role="alert"></p>
+          <div id="preview-panel" class="preview-panel" hidden><div class="eyebrow">PREVIEW · 尚未保存</div><p id="preview-explanation"></p><ul id="diff-list"></ul><p id="unchanged-zones" class="stable-note"></p><div class="preview-actions"><button id="cancel-preview" class="button secondary">放弃</button><button id="commit-preview" class="button primary">确认并保存</button></div></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <dialog id="projects-dialog"><div class="dialog-heading"><div><span class="eyebrow">LOCAL PROJECTS</span><h2>继续上次的空间</h2></div><button class="icon-button" data-close aria-label="关闭">×</button></div><p class="hint">项目保存在这台电脑的服务端目录，关闭浏览器后仍可继续。</p><div id="projects-list"></div></dialog>
+  <dialog id="history-dialog"><div class="dialog-heading"><div><span class="eyebrow">VERSION HISTORY</span><h2>每次确认，都有记录</h2></div><button class="icon-button" data-close aria-label="关闭">×</button></div><p class="hint">恢复会生成一个新版本，保留全部历史。恢复影响整个场景，不是单个展区。</p><div id="history-list"></div></dialog>
+  <div id="busy-overlay" class="busy-overlay" hidden><span></span><p id="busy-text">正在处理…</p></div>
+</body>
+</html>
