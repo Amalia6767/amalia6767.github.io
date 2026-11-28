@@ -1,7 +1,7 @@
 // Loaded before the app modules on the public, view-only copy.
 // Placeholders (STAMP, CREDIT, PROJECTS) are filled in by build-public.mjs.
 (() => {
-  const STAMP = '1795835371378', CREDIT = { name: '斗转Xingyi', url: 'https://amalia6767.github.io/xingyi/book/' };
+  const STAMP = '1795835646249', CREDIT = { name: '斗转Xingyi', url: 'https://amalia6767.github.io/xingyi/book/' };
   const PROJECTS = [{"date":"Sep 2026","href":"/aha/#953abf65-8a26-4110-a91d-620bfd0e6d73","en":"Aha Spatial Workflow","zh":"早期展纲分区原型","tagEn":"Early prototype","tagZh":"早期原型","descEn":"From a written outline to simple zones in a box-shaped room. Where 4D Curator began.","descZh":"从文字展纲生成简单分区，4D Curator 的起点。"},{"date":"Sep 2026","href":"/curator/#project/7874edbf-0237-4969-9a7a-538247029f7f","en":"Personal Histories","zh":"通用工作台示例","tagEn":"General workspace","tagZh":"通用工作台","descEn":"A rectangular venue, design references and a sequence of visitor events.","descZh":"矩形场地、设计参考与观众事件序列。"},{"date":"Sep 2026","href":"/curator/route-study/#study/86da5a33-bcb3-4e0c-a3d2-7f3c46edc452","en":"HART HAUS route study","zh":"HART HAUS 路线研究","tagEn":"AMCC5000 · route study","tagZh":"路线研究","descEn":"Two visiting orders through the AMC graduation show, compared across floors.","descZh":"比较 AMC 毕业展跨楼层的两种参观顺序。"},{"date":"Oct 2026","href":"/curator/duplex/#project/c6cbdd1a-9c95-4cfe-bce5-40bf6e6850d7/map","en":"Entering a Landscape","zh":"《入山：从笔墨到游境》","tagEn":"AMCC5000 · main case","tagZh":"主案例","descEn":"Theme, twelve display units, a two-level Tai Kwun model and a walk-in landscape.","descZh":"主题、12 个展示单元、大馆双层模型与步入式山水。"},{"date":"Nov 2026","href":"/curator/duplex/#project/d0335f43-bd79-45f4-8d1d-e78f8f98734d/map","en":"Under the Same Mountains and Seas","zh":"《童一片山海 · 香港＋连云港》","tagEn":"AMCC5330 · group proposal","tagZh":"小组提案","descEn":"A children's calligraphy and painting exhibition for Hong Kong and Lianyungang, laid out in Tai Kwun's LG2 hall.","descZh":"香港＋连云港少儿书画展，在大馆 LG2 主厅布展。"}];
   const MSG_EN = 'View-only online demo · the full version is editable', MSG_ZH = '在线演示为只读，完整版可编辑';
 
@@ -55,7 +55,17 @@
   .vo-card .open{margin-top:auto;padding-top:14px;font-size:12.5px;color:rgb(234,208,155)}
   .vo-notes{display:flex;flex-wrap:wrap;gap:6px 28px;margin:40px 0 0;padding-top:20px;border-top:1px solid rgba(58,63,54,.7);font-size:12px;line-height:1.5;color:rgba(245,244,237,.5)}
   .vo-notes span{max-width:560px}.vo-notes .zh{display:block;font-size:11px;color:rgba(245,244,237,.35)}
-  .vo-notes a{color:rgb(234,208,155);text-decoration:none}`;
+  .vo-notes a{color:rgb(234,208,155);text-decoration:none}
+  .vo-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px}
+  .vo-tabs .btn{cursor:pointer}
+  .vo-tabs .n{font-size:.82em;opacity:.6;margin-left:6px}
+  .vo-pgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+  @media (max-width:1100px){.vo-pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media (max-width:700px){.vo-pgrid{grid-template-columns:1fr}}
+  .vo-pgrid .catalog-card{height:100%;margin:0}
+  .vo-pgrid .catalog-card[hidden]{display:none}
+  .vo-pgrid .project-copy{display:flex;flex-direction:column;height:100%}
+  .vo-pgrid .project-copy .text-button{margin-top:auto}`;
   let tip;
   const showTip = el => {
     if (!tip) { tip = document.createElement('div'); tip.className = 'vo-tip'; tip.innerHTML = `${MSG_EN}<small>${MSG_ZH}</small>`; document.body.appendChild(tip); }
@@ -101,6 +111,38 @@
     if (footer && footer.parentNode === main) main.insertBefore(box, footer); else main.appendChild(box);
   };
 
+  // 5. Projects: one grid with filter tabs instead of separate category sections.
+  let voFilter = 'all';
+  const AHA = PROJECTS[0];
+  const compact = () => {
+    if (location.pathname !== '/curator/') return;
+    const grid = document.getElementById('project-grid'); if (!grid || grid.querySelector(':scope > .vo-pgrid') || !grid.querySelector('.catalog-section')) return;
+    const sec = grid.closest('section.projects'); if (!sec) return;
+    const cards = [...grid.querySelectorAll('.catalog-card')];
+    const kindOf = c => { const t = (c.querySelector('.tag')?.textContent || '').toUpperCase(); return t.startsWith('TAI KWUN') ? 'taikwun' : t.startsWith('HART HAUS') ? 'hart' : t.startsWith('GENERAL') ? 'general' : 'other'; };
+    cards.forEach(c => c.dataset.kind = kindOf(c));
+    const searching = !!document.getElementById('project-search')?.value;
+    if (!searching) { const a = document.createElement('article'); a.className = 'project-card catalog-card'; a.dataset.kind = 'early';
+      a.innerHTML = `<div class="project-copy"><span class="tag">AHA · EARLY PROTOTYPE</span><h3>${AHA.en} · 从压抑到释放</h3><p class="meta">早期展纲分区原型 · v1<br>13 Sept</p><a class="text-button" href="${AHA.href}">打开项目 / Open project ↗</a></div>`;
+      cards.push(a); }
+    const order = { taikwun: 0, hart: 1, general: 2, early: 3, other: 4 };
+    cards.sort((x, y) => order[x.dataset.kind] - order[y.dataset.kind]);
+    const wrap = document.createElement('div'); wrap.className = 'vo-pgrid'; cards.forEach(c => wrap.appendChild(c));
+    grid.replaceChildren(wrap);
+    const count = k => cards.filter(c => k === 'all' || c.dataset.kind === k).length;
+    const tabs = [['all', 'All', '全部'], ['taikwun', 'Tai Kwun', '大馆工作台'], ['hart', 'HART HAUS', '路径研究'], ['general', 'General site', '通用场地'], ['early', 'Early prototype', '早期原型']].filter(([k]) => count(k));
+    let bar = sec.querySelector('.vo-tabs');
+    if (!bar) { bar = document.createElement('div'); bar.className = 'vo-tabs'; const old = sec.querySelector(':scope > .catalog-tools'); (old || grid).before(bar); old?.remove(); }
+    const apply = () => { cards.forEach(c => c.hidden = !(voFilter === 'all' || c.dataset.kind === voFilter));
+      bar.querySelectorAll('.btn').forEach(b => { const on = b.dataset.k === voFilter; b.classList.toggle('primary', on); b.classList.toggle('ghost', !on); }); };
+    bar.innerHTML = tabs.map(([k, en, zh]) => `<button type="button" class="btn" data-k="${k}">${en} <span class="n">${zh} · ${count(k)}</span></button>`).join('');
+    bar.querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => { voFilter = b.dataset.k; apply(); }));
+    if (!tabs.some(([k]) => k === voFilter)) voFilter = 'all';
+    apply();
+    sec.querySelector(':scope > .catalog-note')?.remove();
+    const meta = sec.querySelector('.section-head h2 .meta'); if (meta) meta.textContent = '/ ' + cards.length;
+  };
+
   addEventListener('DOMContentLoaded', () => {
     document.head.appendChild(css);
     const a = document.createElement('a'); a.href = CREDIT.url; a.target = '_blank'; a.rel = 'noopener';
@@ -108,7 +150,7 @@
     a.style.cssText = 'position:fixed;right:12px;bottom:10px;z-index:2147483646;font:11px/1.4 -apple-system,Helvetica,sans-serif;color:rgba(40,52,44,.55);background:rgba(250,248,242,.75);padding:3px 8px;border-radius:10px;text-decoration:none;backdrop-filter:blur(4px)';
     a.onmouseenter = () => a.style.color = 'rgba(40,52,44,.95)'; a.onmouseleave = () => a.style.color = 'rgba(40,52,44,.55)';
     document.body.appendChild(a);
-    const all = () => { fixText(document.body); lock(document); intro(); };
+    const all = () => { fixText(document.body); compact(); lock(document); intro(); };
     all();
     let queued = false;
     new MutationObserver(() => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; all(); }); })
