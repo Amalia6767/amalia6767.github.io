@@ -2,7 +2,7 @@
 window.fetch=(input,init={})=>{const url=new URL(typeof input==='string'?input:input.url,location.href);
 if(url.origin===location.origin&&url.pathname.startsWith('/curator/api/')){
 const method=(init.method||(typeof input!=='string'&&input.method)||'GET').toUpperCase();
-if(method==='GET')return real(url.pathname.replace(/\/$/,'')+'.json');
+if(method==='GET')return real(url.pathname.replace(/\/$/,'')+'.json?v=1795834292395',{cache:'no-cache'});
 return Promise.resolve(new Response(JSON.stringify({error:'This public version of 4D Curator is view-only. Changes are not saved.'}),{status:403,headers:{'Content-Type':'application/json'}}));}
 return real(input,init);};
 addEventListener('DOMContentLoaded',()=>{const a=document.createElement('a');a.href="https://amalia6767.github.io/xingyi/book/";a.target='_blank';a.rel='noopener';
