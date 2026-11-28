@@ -1,7 +1,7 @@
 // Loaded before the app modules on the public, view-only copy.
 // Placeholders (STAMP, CREDIT, PROJECTS) are filled in by build-public.mjs.
 (() => {
-  const STAMP = '1795835646249', CREDIT = { name: '斗转Xingyi', url: 'https://amalia6767.github.io/xingyi/book/' };
+  const STAMP = '1795835936608', CREDIT = { name: '斗转Xingyi', url: 'https://amalia6767.github.io/xingyi/book/' };
   const PROJECTS = [{"date":"Sep 2026","href":"/aha/#953abf65-8a26-4110-a91d-620bfd0e6d73","en":"Aha Spatial Workflow","zh":"早期展纲分区原型","tagEn":"Early prototype","tagZh":"早期原型","descEn":"From a written outline to simple zones in a box-shaped room. Where 4D Curator began.","descZh":"从文字展纲生成简单分区，4D Curator 的起点。"},{"date":"Sep 2026","href":"/curator/#project/7874edbf-0237-4969-9a7a-538247029f7f","en":"Personal Histories","zh":"通用工作台示例","tagEn":"General workspace","tagZh":"通用工作台","descEn":"A rectangular venue, design references and a sequence of visitor events.","descZh":"矩形场地、设计参考与观众事件序列。"},{"date":"Sep 2026","href":"/curator/route-study/#study/86da5a33-bcb3-4e0c-a3d2-7f3c46edc452","en":"HART HAUS route study","zh":"HART HAUS 路线研究","tagEn":"AMCC5000 · route study","tagZh":"路线研究","descEn":"Two visiting orders through the AMC graduation show, compared across floors.","descZh":"比较 AMC 毕业展跨楼层的两种参观顺序。"},{"date":"Oct 2026","href":"/curator/duplex/#project/c6cbdd1a-9c95-4cfe-bce5-40bf6e6850d7/map","en":"Entering a Landscape","zh":"《入山：从笔墨到游境》","tagEn":"AMCC5000 · main case","tagZh":"主案例","descEn":"Theme, twelve display units, a two-level Tai Kwun model and a walk-in landscape.","descZh":"主题、12 个展示单元、大馆双层模型与步入式山水。"},{"date":"Nov 2026","href":"/curator/duplex/#project/d0335f43-bd79-45f4-8d1d-e78f8f98734d/map","en":"Under the Same Mountains and Seas","zh":"《童一片山海 · 香港＋连云港》","tagEn":"AMCC5330 · group proposal","tagZh":"小组提案","descEn":"A children's calligraphy and painting exhibition for Hong Kong and Lianyungang, laid out in Tai Kwun's LG2 hall.","descZh":"香港＋连云港少儿书画展，在大馆 LG2 主厅布展。"}];
   const MSG_EN = 'View-only online demo · the full version is editable', MSG_ZH = '在线演示为只读，完整版可编辑';
 
@@ -56,6 +56,7 @@
   .vo-notes{display:flex;flex-wrap:wrap;gap:6px 28px;margin:40px 0 0;padding-top:20px;border-top:1px solid rgba(58,63,54,.7);font-size:12px;line-height:1.5;color:rgba(245,244,237,.5)}
   .vo-notes span{max-width:560px}.vo-notes .zh{display:block;font-size:11px;color:rgba(245,244,237,.35)}
   .vo-notes a{color:rgb(234,208,155);text-decoration:none}
+  @media (min-width:901px){.home-hero{height:clamp(520px,50vw,780px)!important;display:flex;align-items:center}.home-hero .hero-art{object-position:70% 100%!important}.home-hero .hero-content{padding:48px 0!important}.home-hero .concept-tag{top:18px!important;bottom:auto!important;right:24px!important}}
   .vo-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px}
   .vo-tabs .btn{cursor:pointer}
   .vo-tabs .n{font-size:.82em;opacity:.6;margin-left:6px}
